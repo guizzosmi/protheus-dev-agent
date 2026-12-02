@@ -190,16 +190,29 @@ function Cadastrar-Usuario($srv) {
   Perguntar-Padrao $srv
   return $true
 }
+function Cadastrar-Varios($srv) {
+  # cadastra um usuario e, a cada cadastro, pergunta se quer cadastrar outro
+  $algum = $false
+  while ($true) {
+    if (Cadastrar-Usuario $srv) { $algum = $true }
+    $r = Read-Host ("`nCadastrar outro usuario em " + $srv.name + "? (s/N)")
+    if ($r -notmatch '^[sS]') { return $algum }
+  }
+}
 function Menu-Usuarios($srv) {
+  if (-not @(Get-Usuarios $srv.name).Count) {
+    if (-not (Cadastrar-Varios $srv)) { Write-Host '  Nenhum usuario gravado.' -ForegroundColor Yellow }
+    return
+  }
   while ($true) {
     Write-Host ''; Write-Host ('Usuarios do WebApp em ' + $srv.name + ':') -ForegroundColor Cyan
     $us = @(Show-Usuarios $srv)
-    if (-not $us.Count) { if (-not (Cadastrar-Usuario $srv)) { Write-Host '  Nenhum usuario gravado.' -ForegroundColor Yellow; return }; continue }
+    if (-not $us.Count) { if (-not (Cadastrar-Varios $srv)) { Write-Host '  Nenhum usuario gravado.' -ForegroundColor Yellow }; return }
     Write-Host '  [N] cadastrar outro usuario   [S] alterar senha   [P] trocar o padrao   [R] remover usuario   [Enter] concluir'
     $op = (Read-Host '  Opcao').Trim().ToUpper()
     switch ($op) {
       ''  { return }
-      'N' { $null = Cadastrar-Usuario $srv }
+      'N' { $null = Cadastrar-Varios $srv }
       'S' {
         $e = Escolher $us '  Numero do usuario (Enter = cancelar)'
         if ($e) { $sec = Read-Senha; if ($sec) { (New-Object System.Management.Automation.PSCredential($e.usuario, $sec)) | Export-Clixml -Path $e.arquivo; Write-Host '  Senha alterada.' -ForegroundColor Green } }

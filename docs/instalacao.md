@@ -39,7 +39,7 @@ Para o servidor escolhido:
     2) djonata
     [N] cadastrar outro usuario   [S] alterar senha   [P] trocar o padrao   [R] remover usuario   [Enter] concluir
   ```
-  - **[N]** cadastra um usuário: digitar usuário e senha, usar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`, se existir) ou importar de perfil antigo. **Sempre que um usuário novo é cadastrado e o servidor fica com mais de um, o script pergunta qual será o padrão** (Enter mantém o atual). O primeiro usuário cadastrado já vira o padrão.
+  - **[N]** cadastra um usuário: digitar usuário e senha, usar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`, se existir) ou importar de perfil antigo. **Sempre que um usuário novo é cadastrado e o servidor fica com mais de um, o script pergunta qual será o padrão** (Enter mantém o atual). O primeiro usuário cadastrado já vira o padrão. **Depois de cada cadastro o script pergunta "Cadastrar outro usuario em <SERVIDOR>? (s/N)"** — inclusive na primeira configuração do servidor, quando ainda não há nenhum usuário.
   - **[S]** troca a senha, **[P]** troca o padrão, **[R]** remove (se era o padrão, pergunta o novo).
 
 Grava em `~\.protheus\servidores\<SERVIDOR>.json` (URL, flags, usuário padrão) e um arquivo por usuário `<SERVIDOR>__<USUARIO>.cred.xml` (usuário/senha criptografados com DPAPI — só seu usuário Windows, nesta máquina, abre). Quem usava a versão anterior (`<SERVIDOR>.cred.xml`) tem a credencial migrada automaticamente e ela vira o padrão. Rode de novo para alterar; `protheus-server.ps1 -Remover -Servidor X -Usuario Y` apaga um usuário e `-Remover -Servidor X` apaga tudo do servidor; `-Padrao -Servidor X -Usuario Y` troca o padrão sem o menu.
