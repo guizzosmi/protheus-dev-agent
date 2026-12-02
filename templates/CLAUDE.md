@@ -6,5 +6,5 @@
 - Servidor marcado como PRODUÇÃO: só consulta; nada de compilar ou gravar sem meu pedido explícito.
 - Compilar sem erro não conclui a tarefa: valide os critérios de aceitação na tela, cenários positivo e negativo.
 - Não desative validações nem altere testes para mascarar falhas. Máximo 5 ciclos sem progresso; depois, relatório de bloqueio.
-- Credenciais: somente via `protheus-server.ps1 -Login` (Ctrl+V). Nunca exibir, gravar ou registrar senha.
+- Credenciais: somente via `protheus-server.ps1 -Login` (Ctrl+V); usuário padrão do servidor, ou `-Usuario X` quando o pedido citar outro usuário. Nunca exibir, gravar ou registrar senha.
 - Não altere cadastros, parâmetros, dicionário, TES ou acessos sem perguntar.

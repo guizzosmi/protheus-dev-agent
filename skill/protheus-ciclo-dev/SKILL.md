@@ -4,7 +4,7 @@ description: "Ciclo autônomo de desenvolvimento Protheus no VS Code: codificar 
 license: MIT
 metadata:
   domain: Protheus
-  version: '1.1.0'
+  version: '1.2.0'
   requires: "TOTVS.tds-vscode, thimo.integrated-browser-mcp, skills TOTVS engpro-advpl-tlpp-skills (advpl-tlpp-compile, data-dictionary-lookup, utf8-to-cp1252-conversion)"
 ---
 
@@ -28,8 +28,9 @@ O servidor e o ambiente vêm do **TDS** (servers.json): o servidor conectado/úl
 
 `powershell -NoProfile -File "$env:USERPROFILE\.protheus\protheus-server.ps1" -Atual -Workspace "<pasta do workspace>"`
 
-Retorna JSON (sem senha): `servidor`, `ambiente`, `ambientesTDS`, `webappUrl`, `programaInicial`, `usuarioWebApp`, `credencial`, `producao`, `empresa`, `filial`.
-- Confirme com o usuário em uma linha: "Vou usar o servidor X, ambiente Y" — se ele indicar outro, use `-Servidor <nome>`.
+Retorna JSON (sem senha): `servidor`, `ambiente`, `ambientesTDS`, `webappUrl`, `programaInicial`, `usuarioWebApp`, `usuarioPadrao`, `usuarios` (todos os usuários cadastrados no servidor), `credencial`, `producao`, `empresa`, `filial`.
+- Confirme com o usuário em uma linha: "Vou usar o servidor X, ambiente Y, usuário Z" — se ele indicar outro servidor, use `-Servidor <nome>`.
+- **Usuário do WebApp**: cada servidor pode ter vários usuários cadastrados; um é o **padrão**. Se o pedido do usuário citar um usuário ("logar com o usuário fulano", "entra como fulano", "usuário: fulano"), use esse em `-Usuario <nome>` (no `-Atual` e no `-Login`); se não citar, use o padrão (não passe `-Usuario`). Se o nome citado não estiver em `usuarios`, informe os cadastrados e peça para cadastrar com `configurar-servidor.cmd` > [N] — nunca peça a senha no chat.
 - `credencial=false` ou `webappUrl` vazio → peça ao usuário para rodar `configurar-servidor.cmd` e escolher o servidor; espere e rode `-Atual` de novo.
 - `producao=true` → só TESTAR em modo leitura/consulta; qualquer gravação exige confirmação explícita a cada vez. Nunca compile em produção sem pedido explícito.
 - `protheus-dev.json` na raiz do workspace é OPCIONAL e só sobrescreve: `servidorTDS`, `ambiente`, `empresa`, `filial`, `pastaEvidencias` (padrão `evidencias`). Se empresa/filial não estiverem definidas, pergunte.
@@ -47,14 +48,15 @@ Retorna JSON (sem senha): `servidor`, `ambiente`, `ambientesTDS`, `webappUrl`, `
 
 Use SOMENTE o MCP `integrated-browser-mcp` (navegador integrado do VS Code). Não use Chrome externo.
 
-1. Rode: `powershell -NoProfile -File "$env:USERPROFILE\.protheus\protheus-server.ps1" -Login -Workspace "<pasta>" [-Servidor <nome>]`
-   Retorna `servidor`, `usuario`, `url`, `ambiente`, `programaInicial`, `producao` e coloca a SENHA na área de transferência.
+1. Rode: `powershell -NoProfile -File "$env:USERPROFILE\.protheus\protheus-server.ps1" -Login -Workspace "<pasta>" [-Servidor <nome>] [-Usuario <nome>]`
+   Sem `-Usuario` usa o usuário **padrão** do servidor; com `-Usuario` usa o usuário pedido no prompt (etapa 2).
+   Retorna `servidor`, `usuario`, `padrao`, `url`, `ambiente`, `programaInicial`, `producao` e coloca a SENHA na área de transferência.
 2. Navegue até `url`. Tela de parâmetros iniciais: programa inicial = `programaInicial`, ambiente = `ambiente`; OK.
 3. Digite `usuario` no campo Usuário. Clique no campo Senha, pressione **Ctrl+V**, clique em Entrar.
 4. Imediatamente: `powershell -NoProfile -File "$env:USERPROFILE\.protheus\protheus-server.ps1" -Clear`
 5. Selecione empresa/filial e entre.
 
-Regras da senha: nunca leia a área de transferência, nunca exiba/grave a senha (código, log, print, relatório). Se o script retornar ERRO de credencial/URL, peça `configurar-servidor.cmd` e espere. Se o Ctrl+V não colar, PARE e avise – não tente outra forma de obter a senha. Sessão expirou → repita o login.
+Regras da senha: nunca leia a área de transferência, nunca exiba/grave a senha (código, log, print, relatório). Se o script retornar ERRO de credencial/URL ou de usuário não cadastrado, repasse a mensagem (ela lista os usuários cadastrados), peça `configurar-servidor.cmd` e espere. Ao trocar de usuário no meio da sessão, saia do WebApp (logoff) antes de logar com o outro. Se o Ctrl+V não colar, PARE e avise – não tente outra forma de obter a senha. Sessão expirou → repita o login.
 
 ## 5. Testar
 

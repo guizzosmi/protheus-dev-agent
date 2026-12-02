@@ -15,7 +15,7 @@ Cite a skill e o modo. Informe sempre **critérios de aceitação** (cenário po
 1. Descobre o servidor e o ambiente do TDS (`protheus-server.ps1 -Atual`), confirma com você e lê empresa/filial do `protheus-dev.json` (se houver).
 2. Codifica seguindo os padrões do projeto; consulta o dicionário quando precisa.
 3. Converte para CP1252 e compila no servidor do TDS; corrige erros de compilação.
-4. Abre o WebApp no navegador integrado, faz login (senha via Ctrl+V), seleciona ambiente/filial.
+4. Abre o WebApp no navegador integrado, faz login com o usuário **padrão** do servidor — ou com o usuário que você citar no pedido — (senha via Ctrl+V) e seleciona ambiente/filial.
 5. Executa cada critério (positivo e negativo), tirando prints de cada passo.
 6. Falhou? Lê o Help/erro, console e logs, corrige, recompila e repete os mesmos cenários (máx. 5 ciclos sem progresso; depois para com relatório de bloqueio).
 7. Documenta.
@@ -41,6 +41,7 @@ Status final: **APROVADO**, **REPROVADO** ou **BLOQUEADO**.
 | Sintoma | O que fazer |
 |---|---|
 | "sem credencial/URL do WebApp" | Rode `configurar-servidor.cmd` e configure o servidor indicado. |
+| "usuario X nao cadastrado" | Rode `configurar-servidor.cmd`, escolha o servidor e use [N] para cadastrar o usuário (ou peça com um dos usuários listados). |
 | Usou o servidor/ambiente errado | Conecte o certo no TDS, ou diga "use o servidor X", ou fixe no `protheus-dev.json`. |
 | Ctrl+V não cola no campo Senha | O Claude para e avisa. Faça o login manual na sessão e peça para ele continuar. |
 | Cliques ou digitação não "pegam" no WebApp | A skill usa `references/operar-webapp.md` e `scripts/webapp-helpers.js` (shadow DOM). Peça para ele reler essas referências. |

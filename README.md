@@ -21,7 +21,7 @@ Também dá para usar **só uma parte** do ciclo: só compilar, compilar e testa
 1. **Baixe** este repositório (botão *Code → Download ZIP*, ou `git clone`) e descompacte, por exemplo em `C:\Users\<voce>\ferramentas\protheus-dev-agent`.
 2. Dois cliques em **`instalar.cmd`** (instala extensões, skills TOTVS, esta skill e os scripts de credencial; oferece criar sua credencial).
 3. **Reinicie o VS Code.**
-4. Rode **`configurar-servidor.cmd`** e, para cada servidor do TDS que você vai testar, informe a URL do WebApp, usuário e senha (pode alterar quando quiser).
+4. Rode **`configurar-servidor.cmd`** e, para cada servidor do TDS que você vai testar, informe a URL do WebApp e cadastre um ou mais usuários com senha — um deles fica como **padrão** (pode alterar quando quiser).
 5. Na raiz do seu projeto, copie `templates/CLAUDE.md` (opcional: `templates/protheus-dev.json` para fixar empresa/filial).
 6. Conecte o servidor no TDS, abra o Claude Code e peça, por exemplo:
    > Use a skill protheus-ciclo-dev, modo COMPILAR+TESTAR. Ajustei o src/MT410TOK.prw. Teste: (1) pedido com desconto acima de 10% deve bloquear com mensagem; (2) pedido normal grava.
@@ -40,22 +40,24 @@ Detalhes: **[Instalação](docs/instalacao.md)** · **[Uso](docs/uso.md)** · **
 
 ## Vários clientes e servidores
 
-A configuração é **por servidor do TDS** (`servers.json`): cada servidor tem sua URL do WebApp, usuário, senha e marcação de produção. O **servidor e o ambiente** usados são os do TDS — o conectado (ou o último conectado) e o ambiente em que você entrou nele. Trocou de cliente no TDS? A skill acompanha.
+A configuração é **por servidor do TDS** (`servers.json`): cada servidor tem sua URL do WebApp, marcação de produção e um ou mais usuários (um é o padrão). O **servidor e o ambiente** usados são os do TDS — o conectado (ou o último conectado) e o ambiente em que você entrou nele. Trocou de cliente no TDS? A skill acompanha.
 
 ```
-configurar-servidor.cmd   → menu: lista os servidores do TDS, cria/altera URL, usuário, senha, produção
+configurar-servidor.cmd   → menu: lista os servidores do TDS, cria/altera URL, produção e usuários (cadastrar, senha, padrão, remover)
 ```
-Na senha dá para digitar, reaproveitar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`) ou importar de um perfil antigo.
+No cadastro do usuário dá para digitar, reaproveitar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`) ou importar de um perfil antigo. Ao cadastrar um novo usuário num servidor que já tem outro, o script pergunta qual será o padrão.
+
+**Logar com outro usuário:** o Claude usa o padrão; para usar outro, diga no prompt — *"teste logando com o usuário djonata"*. Se o usuário não estiver cadastrado, o Claude avisa e lista os que existem.
 
 ## Senha: o Claude não vê
 
-A senha do Protheus fica **criptografada pelo Windows (DPAPI)** em `~\.protheus\servidores\<SERVIDOR>.cred.xml` (só o seu usuário, na sua máquina, consegue abrir). No login o Claude roda `protheus-server.ps1 -Login`, que coloca a senha na área de transferência; ele cola com **Ctrl+V** no campo e limpa a área de transferência em seguida. A senha não aparece no chat, no histórico, em logs ou prints.
+A senha do Protheus fica **criptografada pelo Windows (DPAPI)** em `~\.protheus\servidores\<SERVIDOR>__<USUARIO>.cred.xml` (só o seu usuário, na sua máquina, consegue abrir). No login o Claude roda `protheus-server.ps1 -Login`, que coloca a senha na área de transferência; ele cola com **Ctrl+V** no campo e limpa a área de transferência em seguida. A senha não aparece no chat, no histórico, em logs ou prints.
 
 ## Estrutura
 
 ```
 instalar.cmd / instalar.ps1     instalador (dependências + skill + credencial)
-configurar-servidor.cmd         cria/altera URL, usuário, senha e flag de produção por servidor do TDS
+configurar-servidor.cmd         cria/altera URL, flag de produção e usuários (com padrão) por servidor do TDS
 skill/protheus-ciclo-dev/
   SKILL.md                      fluxo, modos, regras
   references/operar-webapp.md   técnicas para operar o WebApp (shadow DOM, grids, F3, esperas)

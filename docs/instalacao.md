@@ -32,9 +32,17 @@ Para o servidor escolhido:
 - **URL do WebApp** (ex.: `https://cliente.protheus.cloudtotvs.com.br:4010/webapp/`) — Enter mantém a atual.
 - **Programa inicial** (padrão `SIGAMDI`).
 - **É produção?** — sugerido "s" quando o nome tem PROD. Em produção a skill só consulta.
-- **Senha**: [Enter] manter · [1] digitar usuário e senha · [2] usar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`, se existir) · [3] importar de perfil antigo.
+- **Usuários do WebApp** — cada servidor pode ter **vários usuários**; um deles é o **padrão**:
+  ```
+  Usuarios do WebApp em CAMISC_DEV_DEB_NEW:
+    1) admin  (padrao)
+    2) djonata
+    [N] cadastrar outro usuario   [S] alterar senha   [P] trocar o padrao   [R] remover usuario   [Enter] concluir
+  ```
+  - **[N]** cadastra um usuário: digitar usuário e senha, usar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`, se existir) ou importar de perfil antigo. **Sempre que um usuário novo é cadastrado e o servidor fica com mais de um, o script pergunta qual será o padrão** (Enter mantém o atual). O primeiro usuário cadastrado já vira o padrão.
+  - **[S]** troca a senha, **[P]** troca o padrão, **[R]** remove (se era o padrão, pergunta o novo).
 
-Grava em `~\.protheus\servidores\<SERVIDOR>.json` (URL, flags) e `<SERVIDOR>.cred.xml` (usuário/senha criptografados com DPAPI — só seu usuário Windows, nesta máquina, abre). Rode de novo para alterar; `protheus-server.ps1 -Remover -Servidor X` apaga.
+Grava em `~\.protheus\servidores\<SERVIDOR>.json` (URL, flags, usuário padrão) e um arquivo por usuário `<SERVIDOR>__<USUARIO>.cred.xml` (usuário/senha criptografados com DPAPI — só seu usuário Windows, nesta máquina, abre). Quem usava a versão anterior (`<SERVIDOR>.cred.xml`) tem a credencial migrada automaticamente e ela vira o padrão. Rode de novo para alterar; `protheus-server.ps1 -Remover -Servidor X -Usuario Y` apaga um usuário e `-Remover -Servidor X` apaga tudo do servidor; `-Padrao -Servidor X -Usuario Y` troca o padrão sem o menu.
 
 Recomendações: desligue o histórico da área de transferência (**Win+V**); prefira usuários de DEV/HML.
 
