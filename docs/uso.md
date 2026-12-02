@@ -12,7 +12,7 @@ Cite a skill e o modo. Informe sempre **critérios de aceitação** (cenário po
 | DOCUMENTAR | "Modo DOCUMENTAR: gere o relatório da pasta evidencias/…" |
 
 ## O que o Claude faz em cada ciclo
-1. Lê `protheus-dev.json` (ambiente, URL, filial, perfil de credencial).
+1. Descobre o servidor e o ambiente do TDS (`protheus-server.ps1 -Atual`), confirma com você e lê empresa/filial do `protheus-dev.json` (se houver).
 2. Codifica seguindo os padrões do projeto; consulta o dicionário quando precisa.
 3. Converte para CP1252 e compila no servidor do TDS; corrige erros de compilação.
 4. Abre o WebApp no navegador integrado, faz login (senha via Ctrl+V), seleciona ambiente/filial.
@@ -31,7 +31,7 @@ evidencias/<rotina>_<AAAAMMDD>/
 Status final: **APROVADO**, **REPROVADO** ou **BLOQUEADO**.
 
 ## Regras que a skill segue
-- Só no ambiente do `protheus-dev.json`; com `producao: true`, apenas consulta, e confirma cada gravação.
+- Só no servidor/ambiente confirmado; servidor marcado como produção → apenas consulta, e confirma cada gravação.
 - Não altera cadastros, parâmetros (SX6), dicionário, TES, usuários/acessos fora dos dados de teste sem perguntar.
 - Não aprova telas de autorização de administrador nem mexe em registros de outros usuários.
 - Não desativa validações nem muda o teste para "passar".
@@ -40,7 +40,8 @@ Status final: **APROVADO**, **REPROVADO** ou **BLOQUEADO**.
 ## Problemas comuns
 | Sintoma | O que fazer |
 |---|---|
-| "credencial não encontrada" | Rode `criar-credencial.cmd` com o mesmo nome do `perfilCredencial`. |
+| "sem credencial/URL do WebApp" | Rode `configurar-servidor.cmd` e configure o servidor indicado. |
+| Usou o servidor/ambiente errado | Conecte o certo no TDS, ou diga "use o servidor X", ou fixe no `protheus-dev.json`. |
 | Ctrl+V não cola no campo Senha | O Claude para e avisa. Faça o login manual na sessão e peça para ele continuar. |
 | Cliques ou digitação não "pegam" no WebApp | A skill usa `references/operar-webapp.md` e `scripts/webapp-helpers.js` (shadow DOM). Peça para ele reler essas referências. |
 | Screenshot trava/expira | Normal no WebApp pesado: ele aguarda, repete e lê o estado via JS. |

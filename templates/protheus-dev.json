@@ -1,11 +1,5 @@
 {
-  "servidorTDS": "NOME_DO_SERVIDOR_NO_SERVERS_JSON",
-  "webappUrl": "https://cliente.protheus.cloudtotvs.com.br:4010/webapp/",
-  "programaInicial": "SIGAMDI",
-  "ambiente": "NOME_DO_AMBIENTE_DEV",
   "empresa": "01",
-  "filial": "01COP001",
-  "perfilCredencial": "camisc-admin",
-  "producao": false,
+  "filial": "01XXX001",
   "pastaEvidencias": "evidencias"
 }

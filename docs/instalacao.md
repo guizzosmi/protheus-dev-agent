@@ -1,71 +1,58 @@
 # Instalação
 
 ## 1. Pré-requisitos
-- Windows 10/11 e VS Code.
+- Windows 10/11 e VS Code com o **TDS** e os servidores dos clientes já cadastrados (o `servers.json` do TDS é a base da configuração).
 - Git (recomendado; sem Git o instalador baixa as skills TOTVS em zip).
 - Conta Claude com acesso ao Claude Code.
-- Acesso ao AppServer (DEV/HML) e à URL do Protheus WebApp.
 
 ## 2. Instalar
 1. Baixe este repositório e descompacte (ex.: `C:\Users\<voce>\ferramentas\protheus-dev-agent`).
-2. Dois cliques em `instalar.cmd`. Opcionalmente, pelo terminal, já apontando o projeto:
-   ```
-   instalar.cmd -Workspace "C:\caminho\do\projeto"
-   ```
-   O instalador executa 6 etapas:
+2. Dois cliques em `instalar.cmd` (ou `instalar.cmd -Workspace "C:\caminho\do\projeto"`). Etapas:
    | Etapa | O que faz |
    |---|---|
-   | 1 | Instala/confere as extensões `anthropic.claude-code`, `TOTVS.tds-vscode`, `thimo.integrated-browser-mcp` |
+   | 1 | Instala/confere `anthropic.claude-code`, `TOTVS.tds-vscode`, `thimo.integrated-browser-mcp` |
    | 2 | Confere o CLI `claude` (opcional) |
    | 3 | Clona/atualiza `totvs/engpro-advpl-tlpp-skills` e copia as skills para `~\.claude\skills` |
-   | 4 | Instala a skill `protheus-ciclo-dev` em `~\.claude\skills` |
-   | 5 | Copia `login-clip.ps1` e `criar-credencial.ps1` para `~\.protheus` e oferece criar a credencial |
-   | 6 | Copia `CLAUDE.md` e `protheus-dev.json` para o workspace (se informado) e confere o MCP do navegador |
+   | 4 | Instala a skill `protheus-ciclo-dev` |
+   | 5 | Copia `protheus-server.ps1` para `~\.protheus`, lista seus servidores do TDS e oferece configurá-los |
+   | 6 | Copia `CLAUDE.md`/`protheus-dev.json` para o workspace (se informado) e confere o MCP do navegador |
 3. **Reinicie o VS Code.**
 
-Para atualizar: baixe a versão nova e rode o `instalar.cmd` de novo (credenciais existentes são mantidas).
+Para atualizar: baixe a versão nova e rode `instalar.cmd` de novo (configurações e senhas são mantidas).
 
-## 3. Claude Code CLI (opcional)
-A extensão do VS Code basta. O CLI ajuda a conferir o MCP (`claude mcp list`). Instalação no PowerShell:
+## 3. Configurar servidores (URL, usuário e senha do WebApp)
+Dois cliques em **`configurar-servidor.cmd`**:
 ```
-irm https://claude.ai/install.ps1 | iex
+*  1  CAMISC_DEV_DEB_NEW   amb.TDS: dev_djonata   WebApp: configurado
+   2  CAMISC_PROD_DEB      amb.TDS: camisc_prod   WebApp: -          [PRODUCAO]
+   3  FIASUL-DEV-DEB       amb.TDS: dev_djonata   WebApp: sem URL
+Numero do servidor (Enter = ultimo conectado):
 ```
-(ou `npm install -g @anthropic-ai/claude-code`).
+Para o servidor escolhido:
+- **URL do WebApp** (ex.: `https://cliente.protheus.cloudtotvs.com.br:4010/webapp/`) — Enter mantém a atual.
+- **Programa inicial** (padrão `SIGAMDI`).
+- **É produção?** — sugerido "s" quando o nome tem PROD. Em produção a skill só consulta.
+- **Senha**: [Enter] manter · [1] digitar usuário e senha · [2] usar a credencial do TDS/CLI do mesmo servidor (`~\.totvsls\cli-cred-<SERVIDOR>.xml`, se existir) · [3] importar de perfil antigo.
 
-## 4. Servidor de compilação (TDS)
-No VS Code, na aba TOTVS, cadastre o servidor (AppServer DEV) e conecte uma vez. O nome cadastrado vai em `servidorTDS` no `protheus-dev.json`. A skill oficial `advpl-tlpp-compile` cuida da compilação; a senha do TDS é digitada por você na conexão.
+Grava em `~\.protheus\servidores\<SERVIDOR>.json` (URL, flags) e `<SERVIDOR>.cred.xml` (usuário/senha criptografados com DPAPI — só seu usuário Windows, nesta máquina, abre). Rode de novo para alterar; `protheus-server.ps1 -Remover -Servidor X` apaga.
 
-## 5. Credencial do WebApp
-Dois cliques em `criar-credencial.cmd`:
-- **Perfil**: um nome curto (ex.: `cliente-dev`, `camisc-admin`). Você pode ter vários.
-- **Usuário** e **senha** do Protheus (a senha não aparece enquanto digita).
+Recomendações: desligue o histórico da área de transferência (**Win+V**); prefira usuários de DEV/HML.
 
-Gera `~\.protheus\<perfil>.cred.xml`, criptografado com DPAPI. Não funciona em outra máquina ou usuário: cada pessoa cria a sua.
+## 4. Servidor e ambiente usados
+A skill usa o servidor **conectado no TDS** (ou o último conectado) e o **ambiente em que você entrou** nele. Para conferir:
+```
+powershell -File "%USERPROFILE%\.protheus\protheus-server.ps1" -Atual
+```
+Para fixar outro servidor/ambiente num projeto, use `servidorTDS`/`ambiente` no `protheus-dev.json`, ou diga ao Claude ("use o servidor X").
 
-Recomendações:
-- Desligue o histórico da área de transferência do Windows (**Win+V** → desativar), para a senha não ficar guardada.
-- Prefira usuário de DEV/HML com o mínimo de acesso necessário.
-
-## 6. Configurar o projeto
-Na raiz do projeto:
-- `CLAUDE.md` (de `templates/`): regras permanentes para o Claude Code.
-- `protheus-dev.json`:
+## 5. Projeto
+Na raiz de cada projeto (ex.: `...\WorkSpaces\Advpl\<cliente>`):
+- `CLAUDE.md` (de `templates/`).
+- `protheus-dev.json` (opcional) para empresa/filial:
   ```json
-  {
-    "servidorTDS": "NOME_NO_SERVERS_JSON",
-    "webappUrl": "https://cliente.protheus.cloudtotvs.com.br:4010/webapp/",
-    "programaInicial": "SIGAMDI",
-    "ambiente": "NOME_DO_AMBIENTE_DEV",
-    "empresa": "01",
-    "filial": "01XXX001",
-    "perfilCredencial": "cliente-dev",
-    "producao": false,
-    "pastaEvidencias": "evidencias"
-  }
+  { "empresa": "01", "filial": "01XXX001", "pastaEvidencias": "evidencias" }
   ```
-Se o arquivo não existir, a skill pergunta os dados e cria.
 
-## 7. Conferir
-1. `claude mcp list` deve mostrar o MCP do integrated browser.
-2. No Claude Code: *"Use a skill protheus-ciclo-dev: faça só o login no WebApp e me mostre o print já logado."*
-   Se o Ctrl+V não colar a senha, o Claude para e avisa (veja [Uso → problemas](uso.md#problemas-comuns)).
+## 6. Conferir
+1. `claude mcp list` mostra o MCP do integrated browser.
+2. Conecte o servidor no TDS e peça ao Claude: *"Use a skill protheus-ciclo-dev: faça só o login no WebApp e me mostre o print já logado."*

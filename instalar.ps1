@@ -57,16 +57,17 @@ $dst = Join-Path $skillsDir 'protheus-ciclo-dev'
 Copy-Item (Join-Path $base 'skill\protheus-ciclo-dev') $skillsDir -Recurse -Force
 if (Test-Path (Join-Path $dst 'SKILL.md')) { OK "instalada em $dst" } else { ER 'falha ao copiar a skill' }
 
-TIT '5/6 Scripts de credencial'
+TIT '5/6 Credenciais do WebApp por servidor do TDS'
 $pdir = Join-Path $env:USERPROFILE '.protheus'
-New-Item -ItemType Directory -Force $pdir | Out-Null
-Copy-Item (Join-Path $dst 'scripts\login-clip.ps1') $pdir -Force
-Copy-Item (Join-Path $dst 'scripts\criar-credencial.ps1') $pdir -Force
-OK "scripts em $pdir"
-$creds = Get-ChildItem $pdir -Filter '*.cred.xml' -ErrorAction SilentlyContinue
-if ($creds) { OK ('credenciais existentes: ' + (($creds | ForEach-Object { $_.BaseName -replace '\.cred$','' }) -join ', ')) }
-$r = Read-Host '  Criar (ou atualizar) uma credencial agora? (S/n)'
-if ($r -notmatch '^[nN]') { & (Join-Path $pdir 'criar-credencial.ps1') }
+New-Item -ItemType Directory -Force (Join-Path $pdir 'servidores') | Out-Null
+Copy-Item (Join-Path $dst 'scripts\protheus-server.ps1') $pdir -Force
+OK "script em $pdir\protheus-server.ps1"
+$srvJson = Join-Path $env:USERPROFILE '.totvsls\servers.json'
+if (Test-Path $srvJson) {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $pdir 'protheus-server.ps1') -Listar
+  $r = Read-Host '  Configurar URL/usuario/senha do WebApp de algum servidor agora? (S/n)'
+  if ($r -notmatch '^[nN]') { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $pdir 'protheus-server.ps1') -Configurar }
+} else { AV 'servers.json do TDS nao encontrado: cadastre os servidores no TDS e depois rode configurar-servidor.cmd' }
 
 TIT '6/6 Workspace e MCP'
 if ($Workspace) {
@@ -76,7 +77,7 @@ if ($Workspace) {
       if (Test-Path $t) { AV "$f ja existe no workspace (nao sobrescrito)" } else { Copy-Item (Join-Path $base "templates\$f") $t; OK "$f copiado para o workspace" }
     }
   } else { ER "workspace $Workspace nao existe" }
-} else { AV 'Sem -Workspace: copie templates\CLAUDE.md e templates\protheus-dev.json para a raiz do seu projeto e preencha o JSON.' }
+} else { AV 'Sem -Workspace: copie templates\CLAUDE.md (e, se quiser fixar empresa/filial, templates\protheus-dev.json) para a raiz do projeto.' }
 if ($claude) {
   $m = & claude mcp list 2>&1 | Out-String
   if ($m -match 'integrated-browser') { OK 'MCP integrated-browser registrado no Claude Code' }
