@@ -65,7 +65,7 @@ OK "script em $pdir\protheus-server.ps1"
 $srvJson = Join-Path $env:USERPROFILE '.totvsls\servers.json'
 if (Test-Path $srvJson) {
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $pdir 'protheus-server.ps1') -Listar
-  $r = Read-Host '  Configurar URL/usuario/senha do WebApp de algum servidor agora? (S/n)'
+  $r = Read-Host '  Configurar URL e usuarios do WebApp de algum servidor agora? (S/n)'
   if ($r -notmatch '^[nN]') { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $pdir 'protheus-server.ps1') -Configurar }
 } else { AV 'servers.json do TDS nao encontrado: cadastre os servidores no TDS e depois rode configurar-servidor.cmd' }
 

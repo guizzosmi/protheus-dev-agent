@@ -25,3 +25,8 @@ Se falhar, só me reporte com prints e a correção sugerida.
 
 ## Só documentar
 Modo DOCUMENTAR: gere o relatório com as evidências da pasta evidencias/<rotina>_<data>.
+
+## Logar com um usuário que não é o padrão
+Modo TESTAR, logando com o usuário djonata: valide a rotina <xxx> com os cenários:
+1. ...
+(Sem citar usuário, o Claude usa o padrão do servidor.)
